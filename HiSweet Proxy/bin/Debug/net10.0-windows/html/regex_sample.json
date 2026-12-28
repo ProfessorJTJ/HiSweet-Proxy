@@ -1,0 +1,51 @@
+{
+  "scripts": [{
+    "type": "out",
+    "patters": [
+    {
+      "target": "url",
+      "action": "match",
+      "pattern": "BL/v1/Check"
+    },
+	{
+      "target": "body",
+      "action": "match",
+      "pattern": "updateAction"
+    },
+	{
+      "target": "body",
+      "action": "match",
+      "pattern": "upgrade"
+    },
+	{
+		"target": "header",
+		"action": "replace",
+		"pattern": "x-devModel",
+		"replace": "LMU-AL10"
+	},
+	{
+      "target": "body",
+      "action": "replace",
+      "pattern": "upgrade",
+      "replace": "recovery"
+    },
+	{
+      "target": "body",
+      "action": "replace",
+      "pattern": "(?<=\"versionNumber\"\\s*:\\s*\")[^\"]*(?=\"\\s*,\\s*\"versionPackageType\"\\s*:\\s*2\\b)",
+	  "replace": "LMU-LGRP1-CHN 104.3.1.139(SP10)"
+    },
+	{
+      "target": "body",
+      "action": "replace",
+      "pattern": "(?<=\"versionNumber\"\\s*:\\s*\")[^\"]*(?=\"\\s*,\\s*\"versionPackageType\"\\s*:\\s*3\\b)",
+	  "replace": "LMU-AL10-CUST 104.3.1.135(C00)"
+    },
+	{
+      "target": "body",
+      "action": "replace",
+      "pattern": "(?<=\"versionNumber\"\\s*:\\s*\")[^\"]*(?=\"\\s*,\\s*\"versionPackageType\"\\s*:\\s*4\\b)",
+	  "replace": "LMU-AL10-PRELOAD 104.3.1.5(C00R7)"
+    }]
+  }]
+}

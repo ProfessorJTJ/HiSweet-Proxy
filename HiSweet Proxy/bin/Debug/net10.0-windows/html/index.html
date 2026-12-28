@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HiSuite Proxy Web Panel</title>
+  <link href="style.css" rel="stylesheet" type="text/css" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+
+  <header>
+    <h1>HiSuite Proxy — Web Panel</h1>
+    <div class="status-pill">HiSweet is running...</div>
+  </header>
+
+  <main class="layout">
+
+    <!-- LEFT COLUMN: Packages Name + Offline Packages + Configuration/Extras -->
+    <div class="col">
+      <div class="card">
+        <h2>Packages Name
+		<label>
+		  <input type="checkbox" id="masterSwitch" style="opacity: 0; width: 0; height: 0;" onchange="" />
+		  <span style="">
+			<span style=""></span>
+		  </span>
+		</label>
+		</h2>	
+  
+		<div class="pkg-row">
+          <input class="shrink" type="text" id="pkg1" value="" placeholder="BLA-L29"/>
+		  <button class="primary clibpard">Paste Firmware</button>
+        </div>
+		<div class="pkg-row">
+          <input type="text" id="pkg2" value="" placeholder="C636 - hw-meafnaf"/>
+        </div>
+        <div class="pkg-row">
+          <input type="text" id="pkg3" value="" placeholder="BLA-LGRP1-CHN 102.0.0.216"/>
+        </div>
+        <div class="pkg-row">
+          <input type="text" id="pkg4" value="" placeholder="BLA-AL00-CUST 102.0.0.205(C00)" />
+        </div>
+        <div class="pkg-row">
+          <input type="text" id="pkg5" value="" placeholder="BLA-AL00-PRELOAD 102.0.0.5(C00R1)" />
+        </div>
+				
+		<div class="radio-group">
+			<div class="radio-title">Intercept Request</div>
+			<div class="radios">	
+				<label>
+					<input type="radio" name="interceptType" value="0">
+					<span>Upgrade</span>
+				</label>
+				<label>
+					<input type="radio" name="interceptType" value="2">
+					<span>Roll Back</span>
+				</label>
+				<label>
+					<input type="radio" name="interceptType" value="1">
+					<span>Recovery</span>
+				</label>
+			</div>
+		</div>
+		
+		<div class="radio-group">	
+			<div class="radio-title">Request Firmware As Type</div>		
+			<div class="radios">
+				<label>
+					<input type="radio" name="targetType" value="0">
+					<span>Normal OS</span>
+				</label>
+				<label>
+					<input type="radio" name="targetType" value="2">
+					<span>Roll Back OS</span>
+				</label>
+				<label>
+					<input type="radio" name="targetType" value="1">
+					<span>Recovery OS</span>
+				</label>
+				<label>
+					<input type="radio" name="targetType" value="3">
+					<span>Magic OS</span>
+				</label>
+			</div>
+		  </div>
+		</div>
+		
+      <div class="card">
+        <h2>Configuration &amp; Extras</h2>
+        <div class="actions-grid">
+          <button class="primary" onclick="SetUpApplication()">SETUP HiSuite</button>
+          <button class="primary" onclick="SetUpApplicationHonor()">SETUP HonorSuite</button>
+          <button onclick="window.open('https://consumer.huawei.com/en/support/hisuite/', '_blank');">Get HiSuite</button>
+          <button onclick="clearLogs()">Clear Logs</button>
+          <button onclick="openDocuments()">Documents</button>
+          <button class="closing" onclick="ExitProgram()">Exit</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Offline Packages</h2>
+        <div class="offline-row">
+          <div class="offline-label">
+            <span class="name">Base PKG</span>
+          </div>
+          <button onclick="setOfflinePkg('base')" disabled="true">  Copy Base Package  </button>
+        </div>
+        <div class="offline-row">
+          <div class="offline-label">
+            <span class="name">Cust PKG</span>
+          </div>
+          <button onclick="setOfflinePkg('cust')" disabled="true"> Copy  Cust  Package  </button>
+        </div>
+        <div class="offline-row">
+          <div class="offline-label">
+            <span class="name">Preload PKG</span>
+          </div>
+          <button onclick="setOfflinePkg('preload')" disabled="true">Copy Preload Package</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MIDDLE COLUMN: Phone/Target Info + Regex Scripts -->
+    <div class="col">
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="phone-panel">
+          <div class="group">
+            <span class="label">Phone Model:</span>
+            <span class="val" id="phoneModel"></span>
+          </div>
+          <div class="group">
+            <span class="label">Phone Region:</span>
+            <span class="val" id="phoneRegion"></span>
+          </div>
+          <div class="group" style="display: none;">
+            <span class="label">Phone Certified:</span>
+            <span class="val" id="phoneCertified"></span>
+          </div>
+          <div class="group">
+            <span class="label">Target Phone Model:</span>
+            <span class="val" id="targetModel"></span>
+          </div>
+          <div class="group">
+            <span class="label">Target Region:</span>
+            <span class="val" id="targetRegion"></span>
+          </div>
+          <div class="group">
+            <span class="label">Target Packages:</span>
+            <span class="val" id="targetPackages">
+              <br />
+              <br />
+              
+            </span>
+          </div>
+          <div class="warn" style="color: #abce00;">
+            Installation notes will be listed here to prevent bricking the device while using HiSweet Proxy.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Regex Scripts (JSON)
+		<label>
+		  <input type="checkbox" id="regexSwitch" style="opacity: 0; width: 0; height: 0;" onchange="" />
+		  <span style="">
+			<span style=""></span>
+		  </span>
+		</label>
+		</h2>
+        <textarea id="regexScripts" placeholder='{
+  "scripts": [{
+    "type": "out",
+    "patters": [
+    {
+      "target": "url",
+      "pattern": "^(.*?)CheckNewVersion\\.aspx$",
+      "replace": "$1CheckVersion.aspx$2"
+    }]
+  }]
+}' spellcheck="false"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="primary" onclick="saveRegexScripts()">Save Scripts</button>
+          <button onclick="loadRegexScripts()">Load Scripts</button>
+          <button class="danger" onclick="clearRegexScripts()">Clear</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Outgoing Requests + Incoming Responses + Debug -->
+    <div class="col">
+
+      <div class="card">
+        <h2>Outgoing HTTP Requests</h2>
+        <div class="log-box" id="outgoingLog">
+          <div class="log-entry"><span class="time">[idle]</span> Waiting for outgoing requests...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Incoming HTTP Responses</h2>
+        <div class="log-box" id="incomingLog">
+          <div class="log-entry"><span class="time">[idle]</span> Waiting for incoming responses...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Debug Console</h2>
+        <div class="log-box" id="debugLog" style="height: 210px;">
+          <div class="log-entry"><span class="time">[info]</span> Web panel initialized.</div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+	<div class="message-overlay">
+		<div class="message-dialog">
+			<button class="message-close" onclick="CloseMessageBox()" >&times;</button>
+
+			<div class="message-content">		
+				<div class="message-icon success">✓</div>
+				<div class="message-icon">i</div>
+
+				<h2 class="message-title"></h2>
+
+				<p class="message-text"></p>
+			</div>
+
+			<div class="message-footer">
+				<button class="message-button" onclick="CloseMessageBox()">Close</button>
+				<button class="message-button-confirm" onclick="ConfirmMessageBox()">Yes</button>
+			</div>
+
+		</div>
+	</div>
+
+  <script src="script.js"></script>
+  
+</body>
+</html>

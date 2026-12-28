@@ -1,0 +1,53 @@
+[
+  {
+    "Version": ["16.0.0.120"],
+    "Patches": [
+      {
+        "Filename": "HiSuite.exe",
+        "Seek": [
+          "C4 40 C6 85 B2 FD FF FF 00"
+        ],
+        "Replace": [
+          "C4 40 C6 85 B2 FD FF FF 01"
+        ]
+      },
+      {
+        "Filename": "httpcomponent.dll",
+        "Seek": [
+          "E8 02 F9 FF FF 6A 00 6A 01",
+          "CF E8 3C 00 00 00 83 F8 01"
+        ],
+        "Replace": [
+          "E8 02 F9 FF FF 6A 00 6A 00",
+          "CF E8 3C 00 00 00 83 F8 05"
+        ]
+      }
+    ]
+  },
+  
+  {
+    "Version": ["11.0.0.738","11.0.0.726", "11.0.0.714"],
+    "Patches": [
+      {
+        "Filename": "HonorSuite.exe",
+        "Seek": [
+          "EB 49 C6 85  89 F3 FF FF 00"
+        ],
+        "Replace": [
+          "EB 49 C6 85  89 F3 FF FF 01"
+        ]
+      },
+      {
+        "Filename": "httpcomponent.dll",
+        "Seek": [
+          "01 10 83 C4 10 6A 00 6A 01",
+          "CF E8 3E 00 00 00 83 F8 01"
+        ],
+        "Replace": [
+          "01 10 83 C4 10 6A 00 6A 00",
+          "CF E8 3E 00 00 00 83 F8 05"
+        ]
+      }
+    ]
+  }
+]
