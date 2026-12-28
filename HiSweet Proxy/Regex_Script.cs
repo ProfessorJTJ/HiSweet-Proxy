@@ -276,7 +276,14 @@ namespace HiSweet_Proxy
                     requestBody = Regex.Replace(requestBody, bodyReplace[i]._Pattern, bodyReplace[i]._Replacer);
                 }
 
-                session.SetRequestBodyString(requestBody);
+                if (inbound)
+                {
+                    session.SetResponseBodyString(requestBody);
+                }
+                else
+                {
+                    session.SetRequestBodyString(requestBody);
+                }
             }
             catch (Exception exc)
             {

@@ -42,7 +42,7 @@ namespace HiSweet_Proxy
             if (data.Length > 2 && int.TryParse(data[2], out tunnhttp))
             {
                 httpTunnel.Checked = tunnhttp > 0;
-                Program.DisableTunnel = httpTunnel.Checked;
+                Program.tunnelHTTP = httpTunnel.Checked;
             }
 
             manualproxy.CheckedChanged += SaveConfiguration;
