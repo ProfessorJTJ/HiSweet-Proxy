@@ -60,30 +60,36 @@ namespace HiSweet_Proxy
                 try
                 {
                     reqBody = await request.GetRequestBodyAsString();
-                    outgoingLog.Add(reqBody);                
+                    outgoingLog.Add(reqBody);
+                    string raw = BuildRawRequest(request.HttpClient.Request, reqBody);
+                    outgoingLog.Add(raw);
+                    newRequest.Add(outgoingLog);
+                    lock (_pendingRequests)
+                    {
+                        _pendingRequests.Add(newRequest);
+                    }
                 }
-                catch
+                catch(Exception exc)
                 {
-
-                }
-
-                string raw = BuildRawRequest(request.HttpClient.Request, reqBody);
-                outgoingLog.Add(raw);
-                newRequest.Add(outgoingLog);
-                lock (_pendingRequests)
-                {
-                    _pendingRequests.Add(newRequest);
+                    ExceptionLogger.RegisterException(exc, false);
                 }
             }
             else
             {
-                outgoingLog.Add("");
-                string raw = BuildRawRequest(request.HttpClient.Request, "");
-                outgoingLog.Add(raw);
-                newRequest.Add(outgoingLog);
-                lock (_pendingRequests)
+                try
                 {
-                    _pendingRequests.Add(newRequest);
+                    outgoingLog.Add("");
+                    string raw = BuildRawRequest(request.HttpClient.Request, "");
+                    outgoingLog.Add(raw);
+                    newRequest.Add(outgoingLog);
+                    lock (_pendingRequests)
+                    {
+                        _pendingRequests.Add(newRequest);
+                    }
+                }
+                catch (Exception exc)
+                {
+                    ExceptionLogger.RegisterException(exc, false);
                 }
             }
         }
@@ -112,13 +118,20 @@ namespace HiSweet_Proxy
             bool isText = ct.Contains("json") || ct.Contains("text") || ct.Contains("xml");
             if (!resp.HasBody || resp.ContentLength < 0 || resp.ContentLength > 50000 || !isText)
             {
-                outgoingLog.Add("{Skipped}");
-                string raw = BuildResponseRawRequest(request.HttpClient, "");
-                outgoingLog.Add(raw);
-                newRequest.Add(outgoingLog);
-                lock (_pendingRequests)
+                try
                 {
-                    _pendingRequests.Add(newRequest);
+                    outgoingLog.Add("{Skipped}");
+                    string raw = BuildResponseRawRequest(request.HttpClient, "");
+                    outgoingLog.Add(raw);
+                    newRequest.Add(outgoingLog);
+                    lock (_pendingRequests)
+                    {
+                        _pendingRequests.Add(newRequest);
+                    }
+                }
+                catch (Exception exc)
+                {
+                    ExceptionLogger.RegisterException(exc, false);
                 }
             }
             else
@@ -129,21 +142,21 @@ namespace HiSweet_Proxy
                 {
                     respBody = await request.GetResponseBodyAsString();
                     outgoingLog.Add(respBody);
-                   
+                    string raw = BuildResponseRawRequest(request.HttpClient, "");
+                    outgoingLog.Add(raw);
+                    newRequest.Add(outgoingLog);
+                    lock (_pendingRequests)
+                    {
+                        _pendingRequests.Add(newRequest);
+                    }
                 }
-                catch
+                catch (Exception exc)
                 {
-
+                    ExceptionLogger.RegisterException(exc, false);
                 }
 
                 //string raw = BuildResponseRawRequest(request.HttpClient, "");
-                string raw = BuildResponseRawRequest(request.HttpClient, "");
-                outgoingLog.Add(raw);
-                newRequest.Add(outgoingLog);
-                lock (_pendingRequests)
-                {
-                    _pendingRequests.Add(newRequest);
-                }
+                
             }         
         }
 

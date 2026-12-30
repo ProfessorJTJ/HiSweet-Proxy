@@ -18,6 +18,12 @@ namespace HiSweet_Proxy
     internal class TitaniumHandler
     {
         private ProxyServer proxyServer;
+
+        public class CustomUserData
+        {
+            public bool is_V1_Applied = false;
+        }
+
         public TitaniumHandler(int port)
         {
             proxyServer = new ProxyServer();
@@ -62,6 +68,47 @@ namespace HiSweet_Proxy
    
         }
 
+        private bool IsValidIpPort(string? input)
+        {
+            if (string.IsNullOrEmpty(input))
+                return false;
+
+            string[] parts = input.Split(':');
+
+            return parts.Length == 2 &&
+                   IPAddress.TryParse(parts[0], out _) &&
+                   int.TryParse(parts[1], out int port) &&
+                   port >= 1 && port <= 65535;
+        }
+
+        public void SetHttpProxy(string? proxy)
+        {
+            bool isValid = IsValidIpPort(proxy);
+
+            if (string.IsNullOrEmpty(proxy) || !isValid)
+            {
+                proxyServer.UpStreamHttpProxy = null;
+                proxyServer.UpStreamHttpsProxy = null;
+                return;
+            }
+
+            int semicolon = proxy.IndexOf(':');
+            int port = int.Parse(proxy.Substring(semicolon + 1));
+            proxy = proxy.Substring(0, semicolon);
+
+            proxyServer.UpStreamHttpProxy = new ExternalProxy()
+            {
+                HostName = proxy,
+                Port = port
+            };
+
+            proxyServer.UpStreamHttpsProxy = new ExternalProxy()
+            {
+                HostName = proxy,
+                Port = port
+            };
+        }
+
         private Task Endpoint_BeforeSslAuthenticate(object sender, BeforeSslAuthenticateEventArgs e)
         {
             //e.DecryptSsl = false;
@@ -83,6 +130,12 @@ namespace HiSweet_Proxy
         private async Task ProxyServer_BeforeResponse(object sender, SessionEventArgs e)
         {
             string requestURI = e.HttpClient.Request.Url;
+
+            if (e.UserData is TitaniumHandler.CustomUserData data)
+            {
+                if (data.is_V1_Applied)
+                    await CustomRomHandler.Fix_V1_Response(e);
+            }
 
             await Regex_Script.Apply_Regex(e, true);
             await HTTP_Requests_Logger.AppendLog(HTTP_Requests_Logger.LogType.Incoming, e);

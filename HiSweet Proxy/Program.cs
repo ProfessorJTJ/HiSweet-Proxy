@@ -15,6 +15,7 @@ namespace HiSweet_Proxy
 
         public static bool tunnelHTTP = false;
 
+        public static TitaniumHandler? _titaniumProxy = null;
 
         [STAThread]
         static void Main()

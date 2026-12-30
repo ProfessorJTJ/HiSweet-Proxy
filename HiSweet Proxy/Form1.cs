@@ -4,7 +4,6 @@ namespace HiSweet_Proxy
 {
     public partial class Form1 : Form
     {
-        TitaniumHandler titaniumHandler;
 
         private string _version = "1.0.0.0";
 
@@ -14,9 +13,10 @@ namespace HiSweet_Proxy
 
             this.FormClosing += Form1_FormClosing;
 
-            Layout_Config.Initialize(checkBox2, checkBox1, checkBox3);
+            // manual proxy, open panel on start, httptunnel, enable third proxy, third proxy address
+            Layout_Config.Initialize(checkBox2, checkBox1, checkBox3, checkBox4, textBox1);
 
-            titaniumHandler = new TitaniumHandler(7777);
+            Program._titaniumProxy = new TitaniumHandler(7777);
             TunnelTraffic tunnelTraffic = new TunnelTraffic();
 
             LocalHttpServer.Initialzie();
@@ -36,7 +36,7 @@ namespace HiSweet_Proxy
 
         private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
         {
-            titaniumHandler.Stop();
+            Program._titaniumProxy?.Stop();
         }
 
 

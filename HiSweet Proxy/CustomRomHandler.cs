@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -226,7 +227,6 @@ namespace HiSweet_Proxy
 #pragma warning restore CS8601 // Dereference of a possibly null reference.
 
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
-
         public static async Task Apply_Custom_Rom(SessionEventArgs session)
         {
             if (customPackages == null || !customPackages.IsValid()) // custom pacakge is not set
@@ -284,6 +284,10 @@ namespace HiSweet_Proxy
                 if (sessionURL.Contains("sp_ard_common") && sessionURL.Contains("latest=true"))
                 {
                     session.HttpClient.Request.Url = sessionURL.Replace("latest=true", "latest=false");
+                    session.UserData = new TitaniumHandler.CustomUserData()
+                    {
+                        is_V1_Applied = true
+                    };
                 }
 
                 if (obj["bootASI"] != null)
@@ -358,5 +362,49 @@ namespace HiSweet_Proxy
             }
         }
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
+
+        public static async Task Fix_V1_Response(SessionEventArgs session)
+        {
+            if (!session.HttpClient.Response.HasBody)
+                return;
+
+            try
+            {
+                string responseJson = await session.GetResponseBodyAsString();
+
+                JObject resp;
+                using (var reader = new JsonTextReader(new StringReader(responseJson))
+                { DateParseHandling = DateParseHandling.None })
+                {
+                    resp = JObject.Load(reader);
+                }
+
+                if (resp["versionPackageCheckResults"] is not JArray packages)
+                    return;
+
+                foreach (JToken package in packages)
+                {
+                    if (package["status"]?.Value<int>() != 0)
+                        continue;
+
+                    if (package["components"] is not JArray components || components.Count < 2)
+                        continue;
+
+                    JToken? lowest = components
+                        .Where(c => c["versionID"] != null)
+                        .OrderBy(c => c["versionID"]!.Value<long>())
+                        .FirstOrDefault();
+
+                    if (lowest != null)
+                        package["components"] = new JArray(lowest);
+                }
+
+                session.SetResponseBodyString(resp.ToString(Formatting.None));
+            }
+            catch (Exception exc)
+            {
+                ExceptionLogger.RegisterException(exc);
+            }
+        }
     }
 }
