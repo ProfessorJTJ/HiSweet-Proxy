@@ -70,6 +70,7 @@ namespace HiSweet_Proxy
 
                     obj["commonRules"]["DeviceName"] = customPackages.deviceModel;
                     obj["commonRules"]["VendorCountry"] = customPackages.regionName;
+                    obj["commonRules"]["C_Version"] = customPackages.regionCode;
 
                     string basepkg = customPackages.basePackage, custpkg = customPackages.custPackage, preloadpkg = customPackages.preloadPackage;
 

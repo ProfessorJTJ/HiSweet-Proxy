@@ -281,6 +281,11 @@ namespace HiSweet_Proxy
                 else if (customPackages.UpdateMethod == 1 && obj["commonRules"]["updateAction"] != null) // specifically stating that update is /sp_ard_common/v2
                     return;
 
+                if (sessionURL.Contains("sp_ard_common") && sessionURL.Contains("latest=true"))
+                {
+                    session.HttpClient.Request.Url = sessionURL.Replace("latest=true", "latest=false");
+                }
+
                 if (obj["bootASI"] != null)
                     obj.Remove("bootASI");
 
@@ -304,6 +309,7 @@ namespace HiSweet_Proxy
 
                     obj["commonRules"]["DeviceName"] = customPackages.deviceModel;
                     obj["commonRules"]["VendorCountry"] = customPackages.regionName;
+                    obj["commonRules"]["C_Version"] = customPackages.regionCode;
 
                     string basepkg = customPackages.basePackage, custpkg = customPackages.custPackage, preloadpkg = customPackages.preloadPackage;
 
